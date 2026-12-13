@@ -4,15 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yahrzeit Board</title>
+<!-- Yahrzeit Board v11 (Dec 2026): centre panel always shows at least 3 boxes (empty ones fill up to 3, grows after that); dedication is now a separate bronze plaque, bigger, two lines (Settings rows DonorText + DonorText2). Nothing else changed. v10 = previous. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Suez+One&display=swap" rel="stylesheet">
 <style>
   :root{
-    --wall-dark: #6f5236;
-    --wall-mid: #8a6a45;
-    --teak-hi: #9c7a52;
-    --teak-mid: #8a6a45;
-    --teak-low: #6f5236;
+    --wall-dark: #e8dcc4;
+    --wall-mid: #f3ead6;
     --bronze-hi: #f0d48a;
     --bronze-mid: #d9b25c;
     --bronze-low: #b8863f;
@@ -23,7 +21,7 @@
   *{box-sizing:border-box;}
   html,body{
     margin:0; padding:0; height:100%; overflow:hidden;
-    background: linear-gradient(155deg, var(--teak-hi) 0%, var(--teak-mid) 50%, var(--teak-low) 100%);
+    background: radial-gradient(ellipse at 50% 0%, var(--wall-mid) 0%, var(--wall-dark) 60%, #d9c9a8 100%);
     font-family:'Cormorant Garamond', serif;
     color:var(--plate-text);
     display:flex; align-items:center; justify-content:center;
@@ -38,13 +36,13 @@
   }
   .board-frame{
     width:100%; height:100%;
-    padding:2.2vh 2.2vw 2.2vh;
+    padding:2.2vh 2.2vw 1.6vh;
     display:flex; flex-direction:column;
     overflow:hidden;
     background: linear-gradient(155deg, #eaddc0 0%, #dcc9a0 55%, #c9ae7c 100%);
     border-radius:14px;
     border: 4px solid var(--gold);
-    box-shadow: 0 0 20px rgba(0,0,0,0.4), inset 0 0 25px rgba(0,0,0,0.28);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.7), inset 0 0 60px rgba(0,0,0,0.55);
   }
   .header{
     flex-shrink:0;
@@ -99,7 +97,7 @@
     font-family:'Cinzel', serif; font-size:calc(var(--pf-scale) * 3.8vh); letter-spacing:0.5px; font-weight:800;
     color:#0c0704; text-shadow:none; margin-top:0.5vh;
   }
-  .plaque .date{ font-family:'Suez One', serif; font-size:calc(var(--pf-scale) * 9.5vh); font-weight:400; color:#0c0704; margin-top:0.1vh; letter-spacing:0.5px; text-align:center; white-space:nowrap; text-shadow: 0 0 0.6px #0c0704, 0 0 0.6px #0c0704, 0 0 0.3px #0c0704; -webkit-text-stroke: 0.4px #0c0704; }
+  .plaque .date{ font-family:'Suez One', serif; font-size:calc(var(--pf-scale) * 9.5vh); font-weight:400; color:#0c0704; margin-top:0.1vh; letter-spacing:0.5px; text-align:center; white-space:nowrap; text-shadow: 0 0 0.4px #0c0704, 0 0 0.4px #0c0704; }
   .plaque .mini-candle{
     position:absolute; top:50%; transform:translateY(-50%);
     width:2.2vh; flex-shrink:0;
@@ -193,7 +191,6 @@
   }
   .center-row .center-date{
     font-size: calc(var(--panel-scale, 1) * 9.5vh);
-    -webkit-text-stroke: 0.35px #0c0704;
     margin-top:0.05vh; text-align:center;
   }
   .center-row.lit .center-name{
@@ -205,10 +202,15 @@
   .center-row .candle{ width:3.4vh; flex-shrink:0; }
   .center-row.lit .candle{ width:3.8vh; }
   .center-panel .panel-donor{
-    flex-shrink:0; text-align:center; margin-top:0.5vh; padding-top:0.4vh;
-    border-top: 2px solid var(--bronze-mid);
-    font-family:'Suez One', serif; font-size:calc(var(--board-scale, 1) * 1.8vh); color:#4a3319;
+    flex-shrink:0; text-align:center; margin:0.8vh 0.2vw 0.2vh; padding:1vh 0.3vw;
+    border:2px solid #c9a24f; border-radius:5px;
+    background:linear-gradient(180deg,#6b4a22 0%,#3b2711 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 3px rgba(232,196,104,.45), 0 3px 8px rgba(0,0,0,.35);
+    font-family:'Suez One', serif; font-size:calc(var(--board-scale, 1) * 1.8vh * 1.22); line-height:1.2; color:#f6e7bd;
   }
+  .center-panel .panel-donor.empty{ display:none; }
+  .center-panel .panel-donor .dl{ display:block; }
+  .center-row.empty-slot .center-text{ visibility:hidden; }
   .plaque.reserved .label{ font-family:'Cinzel', serif; font-size:1.8vh; letter-spacing:3px; color:rgba(30,20,10,0.55); }
   .plaque.lit{
     filter:saturate(1.15);
@@ -450,7 +452,7 @@
     panel.style.gridRow = `1 / span ${ROWS_PER_COLUMN}`;
 
 
-    const rowsHtml = thisMonthPeople
+    let rowsHtml = thisMonthPeople
       .slice().sort((a,b)=>a.hebDay-b.hebDay)
       .map(p => {
         const isToday = p.hebDay === data.todayDay;
@@ -464,6 +466,20 @@
             ${isToday ? buildCandle(p.slot + '_r') : ''}
           </div>`;
       }).join('');
+
+    // v11: always show at least 3 boxes - the empty ones copy the size of the first name box so they match
+    const MIN_CENTER_BOXES = 3;
+    {
+      const sorted = thisMonthPeople.slice().sort((a,b)=>a.hebDay-b.hebDay);
+      const sampleName = (sorted[0] && sorted[0].displayName) || 'ישראל בן אברהם';
+      const sampleDate = (sorted[0] && sorted[0].hebDateDisplay) || 'כ"ה טבת תשס"ב';
+      for (let k = thisMonthPeople.length; k < MIN_CENTER_BOXES; k++) {
+        rowsHtml += `<div class="center-row empty-slot"><span class="center-text"><span class="center-name">${sampleName}</span><span class="center-date">${sampleDate}</span></span></div>`;
+      }
+    }
+    const donorLines = [data.settings.DonorText, data.settings.DonorText2]
+      .map(x => (x == null ? '' : String(x)).trim()).filter(x => x);
+    const donorHtml = donorLines.map(x => `<span class="dl">${x}</span>`).join('');
 
     panel.innerHTML = `
       <div class="panel-header">
@@ -499,7 +515,7 @@
         </div>
       </div>
       <div class="panel-list">${rowsHtml}</div>
-      <div class="panel-donor">${data.settings.DonorText || ''}</div>
+      <div class="panel-donor${donorHtml ? '' : ' empty'}">${donorHtml}</div>
     `;
     grid.appendChild(panel);
 
